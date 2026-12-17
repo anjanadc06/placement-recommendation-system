@@ -1,14 +1,15 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
+from security import own_rows
 from database import get_connection
 
 router = APIRouter(prefix="/recommendations", tags=["Recommendations"])
 
 @router.get("/")
-def get_all_recommendations():
+def get_all_recommendations(request: Request):
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
     cursor.execute("""
-        SELECT r.*, s.name as student_name, s.department,
+        SELECT r.*, ap.student_id, s.name as student_name, s.department,
                c.company_name, j.role_name, c.package_lpa
         FROM Recommendation r
         JOIN Application ap ON r.application_id = ap.application_id
@@ -19,7 +20,7 @@ def get_all_recommendations():
     """)
     data = cursor.fetchall()
     conn.close()
-    return data
+    return own_rows(request, data)
 
 @router.get("/student/{student_id}")
 def get_recommendations_for_student(student_id: int):

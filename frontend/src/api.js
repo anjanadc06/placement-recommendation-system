@@ -1,11 +1,26 @@
 import axios from 'axios';
 
-const API = axios.create({ baseURL: 'http://localhost:8000' });
+const savedUser = () => JSON.parse(localStorage.getItem('user') || '{}');
+
+export const API = axios.create({ baseURL: 'http://localhost:8000' });
+
+API.interceptors.request.use(config => {
+  const { token } = savedUser();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+API.interceptors.response.use(r => r, error => {
+  if (error.response?.status === 401 && window.location.pathname !== '/login') {
+    localStorage.removeItem('user');
+    window.location.assign('/login');
+  }
+  return Promise.reject(error);
+});
 
 // Auth
 export const login = (data) => API.post('/auth/login', data);
 export const register = (data) => API.post('/auth/register', data);
-export const getStudentsForRegister = () => API.get('/auth/students-list');
 
 // Students
 export const getStudents = () => API.get('/students/');

@@ -79,7 +79,7 @@ export default function Companies() {
 
       <div className="search-bar">
         <input className="search-input" placeholder="Search by name, location, category..." value={search} onChange={e => setSearch(e.target.value)} />
-        <button className="btn btn-primary" onClick={openAdd}>+ Add Company</button>
+        <button className="btn btn-primary admin-only" onClick={openAdd}>+ Add Company</button>
       </div>
 
       {loading ? <div className="loading">Loading companies...</div> : (
@@ -107,8 +107,8 @@ export default function Companies() {
                   <td><span style={{ color: 'var(--accent3)', fontWeight: 600 }}>₹{c.package_lpa} LPA</span></td>
                   <td>
                     <div style={{ display: 'flex', gap: 6 }}>
-                      <button className="btn btn-ghost btn-sm" onClick={() => openEdit(c)}>Edit</button>
-                      <button className="btn btn-danger btn-sm" onClick={() => handleDelete(c.company_id)}>Del</button>
+                      <button className="btn btn-ghost btn-sm admin-only" onClick={() => openEdit(c)}>Edit</button>
+                      <button className="btn btn-danger btn-sm admin-only" onClick={() => handleDelete(c.company_id)}>Del</button>
                     </div>
                   </td>
                 </tr>

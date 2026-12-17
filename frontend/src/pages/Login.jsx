@@ -20,7 +20,7 @@ export default function Login() {
         email: form.email,
         password: form.password,
       });
-      const user = res.data.user;
+      const user = { ...res.data.user, token: res.data.token };
 
       // Check role matches selection
       if (user.role !== form.role) {

@@ -39,15 +39,32 @@ placement-system/
 
 ---
 
+## Quick start (Windows)
+After the one-time setup below, double-click `start.bat`. The app opens at http://localhost:3001
+
+---
+
 ## Setup — Backend
 
-### Step 1: Edit your .env file
-Open `backend/.env` and fill in your MySQL credentials:
+### Step 1: Create the database and .env file
+For a new setup only (the script drops existing tables). From the `backend` folder, in Command Prompt:
+```
+mysql -u root -p -e "CREATE DATABASE placement_recommendation_system"
+mysql -u root -p placement_recommendation_system -e "source schema.sql"
+```
+Then, from `backend`:
+```
+python seed.py          # optional sample data, empty database only
+python create_admin.py  # make your admin login
+```
+Students register with the email on their student record.
+
+Create `backend/.env` and fill in your MySQL credentials:
 ```
 DB_HOST=localhost
 DB_USER=root
 DB_PASSWORD=yourpassword
-DB_NAME=placement_db
+DB_NAME=placement_recommendation_system
 ```
 
 ### Step 2: Install dependencies
@@ -84,6 +101,8 @@ Frontend runs at: http://localhost:3000
 ---
 
 ## Features
+
+Also includes login and registration, and a demo placement predictor (Random Forest, trained on a small made-up dataset).
 
 | Page | Features |
 |---|---|

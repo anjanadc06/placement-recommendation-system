@@ -125,8 +125,8 @@ export default function Applications() {
                   <td style={{ color: 'var(--text3)', fontSize: '0.8rem' }}>{a.apply_date?.slice(0, 10) || '—'}</td>
                   <td>
                     <div style={{ display: 'flex', gap: 6 }}>
-                      <button className="btn btn-ghost btn-sm" onClick={() => openStatus(a)}>Status</button>
-                      <button className="btn btn-danger btn-sm" onClick={() => handleDelete(a.application_id)}>Del</button>
+                      <button className="btn btn-ghost btn-sm admin-only" onClick={() => openStatus(a)}>Status</button>
+                      <button className="btn btn-danger btn-sm admin-only" onClick={() => handleDelete(a.application_id)}>Del</button>
                     </div>
                   </td>
                 </tr>

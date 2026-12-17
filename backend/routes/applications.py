@@ -1,4 +1,5 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
+from security import own_rows
 from database import get_connection
 from pydantic import BaseModel
 from typing import Optional
@@ -19,7 +20,7 @@ class StatusUpdate(BaseModel):
     round_no: Optional[int] = None
 
 @router.get("/")
-def get_all_applications():
+def get_all_applications(request: Request):
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
     cursor.execute("""
@@ -33,7 +34,7 @@ def get_all_applications():
     """)
     data = cursor.fetchall()
     conn.close()
-    return data
+    return own_rows(request, data)
 
 @router.get("/{application_id}")
 def get_application(application_id: int):
@@ -54,7 +55,12 @@ def get_application(application_id: int):
     return data
 
 @router.post("/")
-def create_application(app: ApplicationCreate):
+def create_application(app: ApplicationCreate, request: Request):
+    user = request.state.user
+    if user["role"] != "admin":
+        if app.student_id != user["student_id"]:
+            raise HTTPException(status_code=403, detail="You can only apply for yourself")
+        app.status, app.apply_date = "Pending", None
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
     try:
@@ -66,6 +72,8 @@ def create_application(app: ApplicationCreate):
             WHERE a.student_id = %s AND j.job_id = %s
         """, (app.student_id, app.job_id))
         check = cursor.fetchone()
+        if not check:
+            raise HTTPException(status_code=400, detail="Add the student's marks before applying")
         if check:
             if (check['cgpa'] < check['min_cgpa'] or
                 check['tenth_percentage'] < check['min_10th'] or

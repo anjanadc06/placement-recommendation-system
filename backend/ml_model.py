@@ -51,21 +51,26 @@ def predict_placement(cgpa: float, tenth: float, twelfth: float,
     prob = model.predict_proba(features_scaled)[0]
     placed_prob = round(float(prob[1]) * 100, 1)
 
-    # Feature importances for explanation
     importances = model.feature_importances_
     feature_names = ['CGPA', '10th %', '12th %', 'Backlogs', 'Department']
-    top_factor = feature_names[np.argmax(importances)]
 
-    # Confidence label
-    if placed_prob >= 75:
-        label = "High"
-        message = f"Strong placement prospect! {top_factor} is your biggest advantage."
-    elif placed_prob >= 50:
-        label = "Medium"
-        message = f"Moderate placement chances. Focus on improving {top_factor}."
+    # The tiny training set underweights backlogs, so lower the score by rule
+    placed_prob = round(placed_prob * max(0.3, 1 - 0.1 * backlogs), 1)
+
+    label = "High" if placed_prob >= 75 else "Medium" if placed_prob >= 50 else "Low"
+
+    # The message comes from this student's own marks
+    weak = []
+    if backlogs > 0:
+        weak.append(f"clear your {backlogs} backlog(s)")
+    if cgpa < 7.5:
+        weak.append("raise your CGPA")
+    if tenth < 70 or twelfth < 70:
+        weak.append("offset lower school marks with projects and coding practice")
+    if weak:
+        message = "To improve: " + "; ".join(weak) + "."
     else:
-        label = "Low"
-        message = f"Work on improving your profile. {top_factor} needs attention."
+        message = "Your academics look solid. Focus on coding practice and projects."
 
     return {
         "placement_probability": placed_prob,

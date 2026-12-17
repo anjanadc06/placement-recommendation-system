@@ -1,4 +1,5 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
+from security import own_rows
 from database import get_connection
 from ml_model import predict_placement, recommend_jobs
 
@@ -109,7 +110,7 @@ def get_job_recommendations(student_id: int):
         conn.close()
 
 @router.get("/dashboard")
-def get_ml_dashboard():
+def get_ml_dashboard(request: Request):
     """Returns ML predictions for all students — for the dashboard view."""
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
@@ -143,6 +144,6 @@ def get_ml_dashboard():
 
         # Sort by probability descending
         results.sort(key=lambda x: x['placement_probability'], reverse=True)
-        return results
+        return own_rows(request, results)
     finally:
         conn.close()

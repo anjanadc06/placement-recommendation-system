@@ -1,20 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 
 export default function Register() {
-  const [form, setForm] = useState({ username: '', email: '', password: '', confirm: '', student_id: '' });
-  const [students, setStudents] = useState([]);
+  const [form, setForm] = useState({ username: '', email: '', password: '', confirm: '' });
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    axios.get('http://localhost:8000/auth/students-list')
-      .then(r => setStudents(r.data))
-      .catch(() => {});
-  }, []);
 
   const handleRegister = async () => {
     if (!form.username || !form.email || !form.password || !form.confirm) {
@@ -37,8 +30,6 @@ export default function Register() {
         username: form.username,
         email: form.email,
         password: form.password,
-        role: 'student',
-        student_id: form.student_id ? parseInt(form.student_id) : null,
       });
       setSuccess('Account created! Redirecting to login...');
       setTimeout(() => navigate('/login'), 2000);
@@ -61,7 +52,7 @@ export default function Register() {
         </div>
 
         <h2 style={styles.heading}>Create account</h2>
-        <p style={styles.subheading}>Register as a student to track your applications</p>
+        <p style={styles.subheading}>Use the email on your student record</p>
 
         <div style={styles.formRow}>
           <div style={styles.formGroup}>
@@ -83,22 +74,6 @@ export default function Register() {
               onChange={e => setForm({ ...form, email: e.target.value })}
             />
           </div>
-        </div>
-
-        <div style={styles.formGroup}>
-          <label style={styles.label}>Link to Student Profile (optional)</label>
-          <select
-            style={styles.input}
-            value={form.student_id}
-            onChange={e => setForm({ ...form, student_id: e.target.value })}
-          >
-            <option value="">Select your name from the database...</option>
-            {students.map(s => (
-              <option key={s.student_id} value={s.student_id}>
-                {s.name} — {s.roll_no} ({s.department})
-              </option>
-            ))}
-          </select>
         </div>
 
         <div style={styles.formRow}>

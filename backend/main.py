@@ -1,4 +1,6 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from security import PUBLIC, read_token, student_allowed
 from fastapi.middleware.cors import CORSMiddleware
 from routes import students, companies, jobs, applications, recommendations, auth, ml
 from ml_model import get_model
@@ -8,6 +10,18 @@ app = FastAPI(
     description="Backend API with ML-powered placement prediction",
     version="2.0.0"
 )
+
+@app.middleware("http")
+async def check_login(request: Request, call_next):
+    path = request.url.path
+    if request.method != "OPTIONS" and path not in PUBLIC:
+        user = read_token(request.headers.get("Authorization", ""))
+        if not user:
+            return JSONResponse({"detail": "Please sign in"}, status_code=401)
+        if user["role"] != "admin" and not student_allowed(request.method, path, user["student_id"]):
+            return JSONResponse({"detail": "Only an admin can do this"}, status_code=403)
+        request.state.user = user
+    return await call_next(request)
 
 app.add_middleware(
     CORSMiddleware,

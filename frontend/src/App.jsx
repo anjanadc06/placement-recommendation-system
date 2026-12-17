@@ -19,7 +19,7 @@ function ProtectedRoute({ children }) {
 
 function AppLayout({ children }) {
   return (
-    <div className="layout">
+    <div className={`layout role-${JSON.parse(localStorage.getItem('user') || '{}').role}`}>
       <Navbar />
       <main className="main-content">{children}</main>
     </div>

@@ -75,7 +75,7 @@ export default function Jobs() {
 
       <div className="search-bar">
         <input className="search-input" placeholder="Search by role, company..." value={search} onChange={e => setSearch(e.target.value)} />
-        <button className="btn btn-primary" onClick={openAdd}>+ Add Job Role</button>
+        <button className="btn btn-primary admin-only" onClick={openAdd}>+ Add Job Role</button>
       </div>
 
       {loading ? <div className="loading">Loading jobs...</div> : (
@@ -109,8 +109,8 @@ export default function Jobs() {
                   <td>{j.openings}</td>
                   <td>
                     <div style={{ display: 'flex', gap: 6 }}>
-                      <button className="btn btn-ghost btn-sm" onClick={() => openEdit(j)}>Edit</button>
-                      <button className="btn btn-danger btn-sm" onClick={() => handleDelete(j.job_id)}>Del</button>
+                      <button className="btn btn-ghost btn-sm admin-only" onClick={() => openEdit(j)}>Edit</button>
+                      <button className="btn btn-danger btn-sm admin-only" onClick={() => handleDelete(j.job_id)}>Del</button>
                     </div>
                   </td>
                 </tr>

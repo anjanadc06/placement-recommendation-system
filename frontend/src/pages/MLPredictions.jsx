@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import axios from 'axios';
+import { API } from '../api';
 
-const API = 'http://localhost:8000';
 
 const confidenceColor = {
   High: { bg: 'rgba(67,233,123,0.1)', border: 'rgba(67,233,123,0.3)', color: '#43e97b' },
@@ -20,8 +19,8 @@ export default function MLPredictions() {
   const [activeTab, setActiveTab] = useState('dashboard');
 
   useEffect(() => {
-    axios.get(`${API}/students/`).then(r => setStudents(r.data));
-    axios.get(`${API}/ml/dashboard`)
+    API.get(`/students/`).then(r => setStudents(r.data));
+    API.get(`/ml/dashboard`)
       .then(r => setDashboard(r.data))
       .finally(() => setDashLoading(false));
   }, []);
@@ -34,8 +33,8 @@ export default function MLPredictions() {
     setActiveTab('predict');
     try {
       const [pred, rec] = await Promise.all([
-        axios.get(`${API}/ml/predict/${studentId}`),
-        axios.get(`${API}/ml/recommend/${studentId}`)
+        API.get(`/ml/predict/${studentId}`),
+        API.get(`/ml/recommend/${studentId}`)
       ]);
       setPrediction(pred.data);
       setRecommendations(rec.data);

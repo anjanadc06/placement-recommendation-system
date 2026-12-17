@@ -3,6 +3,7 @@ from database import get_connection
 from pydantic import BaseModel
 from typing import Optional
 import bcrypt
+from security import create_token
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -10,8 +11,6 @@ class RegisterRequest(BaseModel):
     username: str
     email: str
     password: str
-    role: str = "student"
-    student_id: Optional[int] = None
 
 class LoginRequest(BaseModel):
     email: str
@@ -38,17 +37,20 @@ def register(req: RegisterRequest):
         if cursor.fetchone():
             raise HTTPException(status_code=400, detail="Username already taken")
 
-        # If student role, validate student_id exists
-        if req.role == "student" and req.student_id:
-            cursor.execute("SELECT student_id FROM Student WHERE student_id = %s", (req.student_id,))
-            if not cursor.fetchone():
-                raise HTTPException(status_code=400, detail="Student ID not found in database")
+        # The account is linked to the student record with the same email
+        cursor.execute("SELECT student_id FROM Student WHERE email = %s", (req.email,))
+        student = cursor.fetchone()
+        if not student:
+            raise HTTPException(status_code=400, detail="Ask the admin to add your student record with this email first")
+        cursor.execute("SELECT user_id FROM Users WHERE student_id = %s", (student["student_id"],))
+        if cursor.fetchone():
+            raise HTTPException(status_code=400, detail="This student already has an account")
 
         hashed = hash_password(req.password)
         cursor.execute("""
             INSERT INTO Users (username, email, password_hash, role, student_id)
             VALUES (%s, %s, %s, %s, %s)
-        """, (req.username, req.email, hashed, req.role, req.student_id))
+        """, (req.username, req.email, hashed, "student", student["student_id"]))
         conn.commit()
         return {"message": "Account created successfully"}
     except HTTPException:
@@ -80,6 +82,7 @@ def login(req: LoginRequest):
 
         return {
             "message": "Login successful",
+            "token": create_token(user),
             "user": {
                 "user_id": user['user_id'],
                 "username": user['username'],
@@ -92,13 +95,3 @@ def login(req: LoginRequest):
         }
     finally:
         conn.close()
-
-@router.get("/students-list")
-def get_students_for_register():
-    """Returns student list for dropdown during registration"""
-    conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT student_id, name, roll_no, department FROM Student ORDER BY name")
-    data = cursor.fetchall()
-    conn.close()
-    return data

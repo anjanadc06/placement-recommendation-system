@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { getStudents, createStudent, updateStudent, deleteStudent } from '../api';
 import Toast from '../components/Toast';
 
-const EMPTY_FORM = { roll_no: '', name: '', department: '', email: '', dob: '' };
+const EMPTY_FORM = { roll_no: '', name: '', department: '', email: '', dob: '', cgpa: '', tenth_percentage: '', twelfth_percentage: '', backlogs: '' };
 const DEPTS = ['CSE', 'IT', 'ECE', 'EEE', 'MECH', 'CIVIL'];
 
 export default function Students() {
@@ -37,19 +37,27 @@ export default function Students() {
   const openAdd = () => { setEditing(null); setForm(EMPTY_FORM); setModal(true); };
   const openEdit = (s) => {
     setEditing(s.student_id);
-    setForm({ roll_no: s.roll_no, name: s.name, department: s.department, email: s.email, dob: s.dob || '' });
+    setForm({ roll_no: s.roll_no, name: s.name, department: s.department, email: s.email, dob: s.dob || '',
+      cgpa: s.cgpa ?? '', tenth_percentage: s.tenth_percentage ?? '', twelfth_percentage: s.twelfth_percentage ?? '', backlogs: s.backlogs ?? '' });
     setModal(true);
   };
 
   const handleSubmit = async () => {
+    if (!form.dob) {
+      setToast({ message: 'Date of birth is required', type: 'error' });
+      return;
+    }
+    const data = { ...form, backlogs: form.backlogs === '' ? 0 : form.backlogs };
+    ['cgpa', 'tenth_percentage', 'twelfth_percentage'].forEach(k => { if (data[k] === '') data[k] = null; });
     try {
-      if (editing) await updateStudent(editing, form);
-      else await createStudent(form);
+      if (editing) await updateStudent(editing, data);
+      else await createStudent(data);
       setToast({ message: editing ? 'Student updated!' : 'Student added!', type: 'success' });
       setModal(false);
       load();
     } catch (e) {
-      setToast({ message: e.response?.data?.detail || 'Error occurred', type: 'error' });
+      const detail = e.response?.data?.detail;
+      setToast({ message: typeof detail === 'string' ? detail : 'Please check the values entered', type: 'error' });
     }
   };
 
@@ -78,7 +86,7 @@ export default function Students() {
           value={search}
           onChange={e => setSearch(e.target.value)}
         />
-        <button className="btn btn-primary" onClick={openAdd}>+ Add Student</button>
+        <button className="btn btn-primary admin-only" onClick={openAdd}>+ Add Student</button>
       </div>
 
       {loading ? <div className="loading">Loading students...</div> : (
@@ -120,8 +128,8 @@ export default function Students() {
                   </td>
                   <td>
                     <div style={{ display: 'flex', gap: 6 }}>
-                      <button className="btn btn-ghost btn-sm" onClick={() => openEdit(s)}>Edit</button>
-                      <button className="btn btn-danger btn-sm" onClick={() => handleDelete(s.student_id)}>Del</button>
+                      <button className="btn btn-ghost btn-sm admin-only" onClick={() => openEdit(s)}>Edit</button>
+                      <button className="btn btn-danger btn-sm admin-only" onClick={() => handleDelete(s.student_id)}>Del</button>
                     </div>
                   </td>
                 </tr>
@@ -161,6 +169,14 @@ export default function Students() {
             <div className="form-group">
               <label>Email</label>
               <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="student@srmist.edu.in" />
+            </div>
+            <div className="form-row">
+              {[['cgpa', 'CGPA'], ['tenth_percentage', '10th %'], ['twelfth_percentage', '12th %'], ['backlogs', 'Backlogs']].map(([key, label]) => (
+                <div className="form-group" key={key}>
+                  <label>{label}</label>
+                  <input type="number" min="0" step="any" value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })} />
+                </div>
+              ))}
             </div>
             <div className="modal-actions">
               <button className="btn btn-ghost" onClick={() => setModal(false)}>Cancel</button>
