@@ -46,26 +46,26 @@ def get_stats():
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
 
-    cursor.execute("SELECT COUNT(*) as total FROM student")
+    cursor.execute("SELECT COUNT(*) as total FROM Student")
     students_count = cursor.fetchone()['total']
 
-    cursor.execute("SELECT COUNT(*) as total FROM company")
+    cursor.execute("SELECT COUNT(*) as total FROM Company")
     companies_count = cursor.fetchone()['total']
 
-    cursor.execute("SELECT COUNT(*) as total FROM job_role")
+    cursor.execute("SELECT COUNT(*) as total FROM Job_Role")
     jobs_count = cursor.fetchone()['total']
 
-    cursor.execute("SELECT COUNT(*) as total FROM application")
+    cursor.execute("SELECT COUNT(*) as total FROM Application")
     apps_count = cursor.fetchone()['total']
 
-    cursor.execute("SELECT COUNT(*) as total FROM application WHERE status='Selected'")
+    cursor.execute("SELECT COUNT(*) as total FROM Application WHERE status='Selected'")
     placed_count = cursor.fetchone()['total']
 
     cursor.execute("""
         SELECT c.company_name, COUNT(ap.application_id) as applicants
-        FROM company c
-        JOIN job_role j ON c.company_id = j.company_id
-        JOIN application ap ON j.job_id = ap.job_id
+        FROM Company c
+        JOIN Job_Role j ON c.company_id = j.company_id
+        JOIN Application ap ON j.job_id = ap.job_id
         GROUP BY c.company_id
         ORDER BY applicants DESC
         LIMIT 5

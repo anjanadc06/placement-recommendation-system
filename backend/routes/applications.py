@@ -23,7 +23,7 @@ def get_all_applications():
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
     cursor.execute("""
-        SELECT ap.*, s.name as student_name, s.department,
+        SELECT ap.*, ap.applied_date AS apply_date, ap.resume AS resume_link, s.name as student_name, s.department,
                j.role_name, c.company_name, c.package_lpa
         FROM Application ap
         JOIN Student s ON ap.student_id = s.student_id
@@ -40,7 +40,7 @@ def get_application(application_id: int):
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
     cursor.execute("""
-        SELECT ap.*, s.name as student_name, j.role_name, c.company_name
+        SELECT ap.*, ap.applied_date AS apply_date, ap.resume AS resume_link, s.name as student_name, j.role_name, c.company_name
         FROM Application ap
         JOIN Student s ON ap.student_id = s.student_id
         JOIN Job_Role j ON ap.job_id = j.job_id
@@ -73,7 +73,7 @@ def create_application(app: ApplicationCreate):
                 raise HTTPException(status_code=400, detail="Student does not meet eligibility criteria")
 
         cursor.execute("""
-            INSERT INTO Application (student_id, job_id, status, apply_date, resume_link)
+            INSERT INTO Application (student_id, job_id, status, applied_date, resume)
             VALUES (%s, %s, %s, %s, %s)
         """, (app.student_id, app.job_id, app.status, app.apply_date or date.today(), app.resume_link))
         conn.commit()

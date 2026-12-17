@@ -4,3 +4,6 @@ mysql-connector-python
 python-dotenv
 pydantic
 bcrypt
+numpy
+pandas
+scikit-learn

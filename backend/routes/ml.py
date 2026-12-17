@@ -75,8 +75,8 @@ def get_job_recommendations(student_id: int):
             SELECT j.job_id, j.role_name, j.job_type,
                    j.min_cgpa, j.min_10th, j.min_12th, j.openings,
                    c.company_name, c.location, c.package_lpa, c.category
-            FROM job_role j
-            JOIN company c ON j.company_id = c.company_id
+            FROM Job_Role j
+            JOIN Company c ON j.company_id = c.company_id
         """)
         jobs = cursor.fetchall()
 
