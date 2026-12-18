@@ -1,122 +1,96 @@
 # Placement Recommendation System
 
-Full-stack web app: React + FastAPI + MySQL
+A full-stack placement portal built with **React, FastAPI and MySQL**. Admins manage students, companies, job roles and applications. Students sign in to see their own eligible jobs, applications and a placement prediction.
 
----
+## Features
 
-## Folder Structure
+- Student records with academics (CGPA, 10th %, 12th %, backlogs)
+- Companies and job roles with eligibility criteria
+- Applications with an automatic eligibility check (a database trigger and the API both enforce it)
+- Eligible-jobs finder and recommendation log per student
+- Job matching ranked by cosine similarity
+- Placement predictor (Random Forest) with advice based on the student's own marks
+- Login with admin and student roles: students see only their own data and cannot edit or delete
+
+**Note:** the predictor is trained on a small made-up dataset, so treat it as a demo, not a real forecast.
+
+## Tech stack
+
+React (Create React App) | FastAPI (Python) | MySQL | scikit-learn | bcrypt
+
+## Folder structure
 
 ```
-placement-system/
-├── backend/          ← FastAPI (Python)
-│   ├── main.py
-│   ├── database.py
-│   ├── .env          ← PUT YOUR DB CREDENTIALS HERE
-│   ├── requirements.txt
-│   └── routes/
-│       ├── students.py
-│       ├── companies.py
-│       ├── jobs.py
-│       ├── applications.py
-│       └── recommendations.py
-└── frontend/         ← React
-    ├── package.json
-    └── src/
-        ├── App.jsx
-        ├── api.js
-        ├── index.css
-        ├── pages/
-        │   ├── Dashboard.jsx
-        │   ├── Students.jsx
-        │   ├── Companies.jsx
-        │   ├── Jobs.jsx
-        │   ├── Applications.jsx
-        │   └── Recommendations.jsx
-        └── components/
-            ├── Navbar.jsx
-            └── Toast.jsx
+backend/
+  main.py            app setup and login check
+  security.py        sign-in tokens and student access rules
+  database.py        MySQL connection
+  ml_model.py        placement predictor
+  training_data.py   sample training data
+  schema.sql         tables, views and triggers
+  seed.py            optional sample data
+  create_admin.py    creates an admin login
+  routes/            students, companies, jobs, applications,
+                     recommendations, auth, ml
+frontend/src/        React pages, components and api.js
+start.bat            starts everything on Windows
 ```
 
----
+## Setup
 
-## Quick start (Windows)
-After the one-time setup below, double-click `start.bat`. The app opens at http://localhost:3001
+You need Python 3, Node.js and MySQL.
 
----
+### 1. Database
 
-## Setup — Backend
+`schema.sql` is for a **new, empty database only**. It drops and recreates its tables.
 
-### Step 1: Create the database and .env file
-For a new setup only (the script drops existing tables). From the `backend` folder, in Command Prompt:
 ```
 mysql -u root -p -e "CREATE DATABASE placement_recommendation_system"
-mysql -u root -p placement_recommendation_system -e "source schema.sql"
+mysql -u root -p placement_recommendation_system < backend/schema.sql
 ```
-Then, from `backend`:
-```
-python seed.py          # optional sample data, empty database only
-python create_admin.py  # make your admin login
-```
-Students register with the email on their student record.
 
-Create `backend/.env` and fill in your MySQL credentials:
+### 2. Backend
+
+Create `backend/.env`:
+
 ```
 DB_HOST=localhost
 DB_USER=root
 DB_PASSWORD=yourpassword
 DB_NAME=placement_recommendation_system
+SECRET_KEY=any-long-random-text
 ```
 
-### Step 2: Install dependencies
-```bash
-cd backend
+Then, from the `backend` folder:
+
+```
 pip install -r requirements.txt
-```
-
-### Step 3: Run the server
-```bash
+python seed.py            # optional: made-up sample data
+python create_admin.py    # creates your admin login
 uvicorn main:app --reload
 ```
 
-Backend runs at: http://localhost:8000  
-API docs (Swagger): http://localhost:8000/docs
+API docs: http://localhost:8000/docs
 
----
+### 3. Frontend
 
-## Setup — Frontend
+In a second terminal:
 
-### Step 1: Install dependencies
-```bash
+```
 cd frontend
 npm install
-```
-
-### Step 2: Start the app
-```bash
 npm start
 ```
 
-Frontend runs at: http://localhost:3000
+Open http://localhost:3000. On Windows you can instead double-click `start.bat`, which starts both servers and uses http://localhost:3001.
 
----
+## Using it
 
-## Features
+- Sign in on the **Admin** tab with the account from `create_admin.py`.
+- Add a student with their marks. The student can then register using **the same email** and sign in on the **Student** tab.
+- With sample data loaded, the students are asha@example.com, ravi@example.com and meena@example.com.
 
-Also includes login and registration, and a demo placement predictor (Random Forest, trained on a small made-up dataset).
+## Limitations
 
-| Page | Features |
-|---|---|
-| Dashboard | Stats overview, placement rate, top companies |
-| Students | View, add, edit, delete students with CGPA display |
-| Companies | Manage recruiting companies |
-| Job Roles | View eligibility criteria per role |
-| Applications | Submit applications, update status (Pending → Selected) |
-| Recommendations | Eligible jobs finder per student + recommendation log |
-
----
-
-## Notes
-
-- Applications automatically check CGPA/10th/12th eligibility before submitting
-- Status can be updated to: Pending, Applied, Under Review, Shortlisted, Selected, Rejected
-- The Recommendations page has an Eligible Jobs Finder — pick any student to see what they qualify for
+- Registration links an account to the student's email but does not verify that the person owns it.
+- Built for local use. Deploying it needs HTTPS, a fixed `SECRET_KEY` and proper hosting.
