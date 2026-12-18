@@ -2,6 +2,24 @@
 
 A full-stack placement portal built with **React, FastAPI and MySQL**. Admins manage students, companies, job roles and applications. Students sign in to see their own eligible jobs, applications and a placement prediction.
 
+## Screenshots
+
+**Login** (student and admin roles)
+
+![Login](screenshots/login.png)
+
+**Dashboard**
+
+![Dashboard](screenshots/dashboard.png)
+
+**Recommendations** (eligible-jobs finder and recommendation log)
+
+![Recommendations](screenshots/recommendations.png)
+
+**ML Predictions** (Random Forest placement probability and advice)
+
+![ML Predictions](screenshots/ml-predictions.png)
+
 ## Features
 
 - Student records with academics (CGPA, 10th %, 12th %, backlogs)
